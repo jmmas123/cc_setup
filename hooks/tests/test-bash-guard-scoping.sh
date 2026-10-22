@@ -94,6 +94,14 @@ run ALLOW "rm a real path"                   'rm -rf /tmp/some-worktree'
 run ALLOW "herestring is not a heredoc"      'jq -e . <<<"{}"'
 run ALLOW "arithmetic shift"                 'echo $((1<<3))'
 
+echo "--- control characters: bash's delimiter differs from the matched one ---"
+# Bash reads <<'EOF'\r as delimiter EOF\r, so the EOF\r line ends the heredoc
+# and the next line runs. The guard must not exempt any CR/VT/FF command.
+run BLOCK "CR after header, early CR close"  $'cat > n.md <<\'EOF\'\r\nnote\nEOF\r\npsql -c "DROP TABLE users"\nEOF'
+run BLOCK "CR inside header whitespace"      $'cat\r> n.md <<\'EOF\'\nDROP TABLE whatever\nEOF'
+run BLOCK "VT after header"                  $'cat > n.md <<\'EOF\'\v\nnote\nEOF\v\nDROP TABLE users\nEOF'
+run BLOCK "FF after header"                  $'cat > n.md <<\'EOF\'\f\nnote\nEOF\f\nDROP TABLE users\nEOF'
+
 echo "--- deliberate limitations: these BLOCK ---"
 # The exemption is one shape, as the whole command. Everything else falls back
 # to the raw scan. Workaround: write the note in its own Bash call, or use the

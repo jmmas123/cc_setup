@@ -56,6 +56,15 @@ strip_documentation_body() {
   sq=$(printf "'")
   tab=$(printf '\t')
 
+  # Bash splits words only on space/tab, so a CR/VT/FF would make bash's
+  # delimiter differ from the one matched here. Never exempt such a command.
+  case "$command" in
+    *[$'\r\v\f']*)
+      printf '%s' "$command"
+      return 0
+      ;;
+  esac
+
   while IFS= read -r line; do
     lines[count]="$line"
     count=$((count + 1))
@@ -75,9 +84,9 @@ strip_documentation_body() {
 
   dest="([A-Za-z0-9_.,%+:@/~-]+|\"[A-Za-z0-9_.,%+:@/~ -]+\"|${sq}[A-Za-z0-9_.,%+:@/~ -]+${sq})"
   quoted_delim="<<-?(\"[A-Za-z_][A-Za-z0-9_]*\"|${sq}[A-Za-z_][A-Za-z0-9_]*${sq})"
-  form="^[[:space:]]*(cat[[:space:]]+>>?[[:space:]]*${dest}[[:space:]]+${quoted_delim}"
-  form="${form}|cat[[:space:]]+${quoted_delim}[[:space:]]+>>?[[:space:]]*${dest}"
-  form="${form}|tee[[:space:]]+(-a[[:space:]]+)?${dest}[[:space:]]+${quoted_delim})[[:space:]]*\$"
+  form="^[ ${tab}]*(cat[ ${tab}]+>>?[ ${tab}]*${dest}[ ${tab}]+${quoted_delim}"
+  form="${form}|cat[ ${tab}]+${quoted_delim}[ ${tab}]+>>?[ ${tab}]*${dest}"
+  form="${form}|tee[ ${tab}]+(-a[ ${tab}]+)?${dest}[ ${tab}]+${quoted_delim})[ ${tab}]*\$"
   token="<<(-?)[\"${sq}]([A-Za-z_][A-Za-z0-9_]*)"
 
   if ! [[ ${lines[0]} =~ $form ]] || ! [[ ${lines[0]} =~ $token ]]; then
