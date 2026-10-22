@@ -35,6 +35,8 @@ When a fix appears not to take effect — especially on a device, another browse
 
 The same rule applies beyond web builds: compare the version an installed binary reports against the version actually running before auditing config that both are presumed to share.
 
+**Check which branch the user is looking at before believing a fix regressed.** When a shipped fix appears absent, confirm the checked-out branch actually contains it — `git rev-parse --abbrev-ref HEAD`, then grep the file on that branch and on the branch that holds the fix. Agent-driven branch switching silently changes what the dev server serves, so a fix living on an unmerged branch is invisible the moment you check out a sibling. Say plainly which branch they are on and where the fix lives; never open with "you're wrong", and never re-debug a fix that is merely elsewhere. (kika, 2026-08-09: a floating-CTA fix on an unmerged PR branch looked like a missed instance from a branch cut before it.)
+
 ## Session End Protocol
 
 Before ending or when user indicates they're done:
