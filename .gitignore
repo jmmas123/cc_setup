@@ -24,7 +24,11 @@ daemon-auth-status.json
 jobs/
 # Server-pushed org policy + remote config — per-machine, never synced
 policy-limits.json
+policy-limits.json.*.json
 remote-settings.json
+remote-settings.json.synced-at
+state/
+skills/synced/
 
 # ── Auto-generated / Session data ─────────────
 sessions/
