@@ -36,6 +36,15 @@ Before writing code that resembles something already in the codebase, STOP and c
 - When you catch yourself re-implementing a prior pattern, surface it: name the existing implementation, propose the shared unit, and prefer maintainability over a fast copy.
 - Derived from kika (2026-07-08): two byte-identical hand-rolled phone frames (`guest-phone-card` + `site/phone-preview-card`) should have been one shared `PhoneFrame` from the second one on.
 
+## Fixing a pattern means fixing every instance — and SHOWING the sweep
+A defect that came from a copy-pasted pattern is never a single-site fix. The reported screen is one symptom, not the scope.
+- **Sweep before you write the fix, not after.** The number of call sites decides whether the answer is an edit or an extraction, so the search has to come first. If the user described it as "the X and similar buttons", that phrasing IS the instruction to sweep.
+- **Report the sweep as an artifact** — in the response AND in the PR body: the search you ran, every instance it found, which ones you changed, and which you deliberately left alone with the reason. Prefer a table. **A sweep you ran but did not show is indistinguishable from one you never ran.** The reader cannot tell the difference, and the moment they meet an instance that still looks wrong they will reasonably conclude you missed it.
+- **Quote the search string.** A grep returning nothing is a hypothesis about vocabulary, not evidence of absence — only the reader knows the codebase calls it something else. Showing the query lets them correct it.
+- **Anything you do not fix gets flagged explicitly**, in the report and as a tracked issue when it is genuinely out of scope. Silence reads as "there were no others".
+- The trigger is the **pattern**, not the file type. The same duty applies to a serialization shape, a missing authorization check, a validation guard, or a UI treatment.
+- Derived from kika KIK-241 (2026-08-09): the floating-CTA change *did* sweep all four call sites and *did* deliberately exclude two in-panel scroll footers — but reported only "four pages". The owner later opened the vendor page on a branch that predated the fix, saw the old band, and reasonably concluded the sweep had missed it. The searching was right; the reporting was the defect.
+
 ## Correctness & Completeness
 Derived from real corrections (kika retrospective, 2026-07-03) — these are recurring AI failure modes; the goal is they never recur on any project.
 - **Ship complete vertical slices, not scaffolding.** Don't commit UI wired to nothing, half-implemented flows (tokens minted but no email sent), or unused roles/models/config. Finish the slice end-to-end, or gate/remove the stub and file a tracked issue — never leave half-built work that looks done.
