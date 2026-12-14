@@ -16,7 +16,7 @@ Personal configuration for [Claude Code](https://claude.com/claude-code) — Ant
 │   ├── session-start.sh               # Injects STATE.md + git info on session start
 │   ├── bash-guard.sh                  # PreToolUse safety guard (blocks dangerous commands)
 │   ├── log-commands.sh                # PostToolUse command audit logger
-│   └── statusline.sh                  # Status bar info (git branch, STATE.md)
+│   └── statusline.sh                  # Status bar info (path, git branch, STATE.md, context)
 ├── rules/
 │   ├── workflow.md                    # Session protocol + compaction triggers
 │   ├── coding-standards.md            # Language/tool standards (Python, uv, pytest)
