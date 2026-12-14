@@ -32,4 +32,11 @@ else
     ctx_status="ctx –"
 fi
 
-echo "${branch} | ${state_status} | ${ctx_status}"
+# Working directory, with $HOME shortened to ~
+case "$cwd" in
+    "$HOME") path="~" ;;
+    "$HOME"/*) path="~${cwd#"$HOME"}" ;;
+    *) path="$cwd" ;;
+esac
+
+echo "${path} | ${branch} | ${state_status} | ${ctx_status}"
